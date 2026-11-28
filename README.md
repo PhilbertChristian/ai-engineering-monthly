@@ -19,6 +19,7 @@ A monthly live session from Superoptimal. Each episode brings in practitioners w
 | File | Purpose |
 |---|---|
 | `plan.html` | Run of show: flight map, scene by scene screenplay, talk title options, Miro board redraw, next steps. Open it in a browser. |
+| `assets/cover.png` | Square cover for Luma and link previews. `assets/cover.html` is the source. |
 | `index.html` | First standalone landing page. The framing is old (whisper title). Use the site page and Luma instead. |
 
 ## Open items

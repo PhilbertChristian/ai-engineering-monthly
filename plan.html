@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Engineering Monthly · Ep. 01 · Run of show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Tinos:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F5F5EE; --card: #EFEFE6; --tint: #EAE9DF; --code-inline: #E6E4D8; --rule: #DDDBD0; --callout: #F6E2DC;
+    --red: #A6192E; --red-dark: #7E1223; --ink: #111114; --body: #2F2B31; --muted: #8B858E;
+    --p1: #FFE1DE; --p2: #FEF3D5; --p3: #EDE6F9; --p4: #DDEEFC; --p5: #DCF4F6;
+    --navy: #16274D;
+    --rp-bg: #232136; --rp-border: #393552; --rp-text: #e0def4; --rp-kw: #3e8fb0; --rp-fn: #ea9a97; --rp-str: #f6c177; --rp-bi: #9ccfd8; --rp-cm: #908caa;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body { margin: 0; background: var(--page); color: var(--body); font: 400 14px/1.5 Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .page { width: min(100% - 48px, 1280px); margin: 0 auto; padding: 40px 0 80px; }
+  h1 { font: 800 32px/1.1 Figtree; color: var(--ink); margin: 0; letter-spacing: -.01em; }
+  h2 { font: 700 22px/1.2 Figtree; color: var(--ink); margin: 0 0 14px; }
+  h3 { font: 700 18px/1.25 Figtree; color: var(--ink); margin: 0; }
+  p { margin: 0 0 6px; }
+  .lbl { font: 700 11px/1 Figtree; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+  .sub { color: var(--muted); font-weight: 500; margin-top: 8px; font-size: 15px; }
+  .sec { margin-top: 44px; }
+  .sec > .lbl { display: block; margin-bottom: 8px; }
+
+  /* Head strip */
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+  .head .facts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { display: inline-block; font: 600 12px/1 Figtree; padding: 7px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--rule); color: var(--ink); white-space: nowrap; }
+  .chip.red { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* Flight map */
+  .map { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 22px; margin-top: 22px; }
+  .act-row { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: stretch; position: relative; }
+  .act-row + .act-row { margin-top: 30px; }
+  .act-lbl { border-radius: 10px; padding: 12px; font: 700 12px/1.3 Figtree; color: var(--ink); display: flex; flex-direction: column; justify-content: center; }
+  .act-lbl small { display: block; font-weight: 500; color: var(--body); margin-top: 4px; }
+  .tiles { display: flex; gap: 12px; align-items: stretch; }
+  .tile { position: relative; flex: 1 1 0; min-width: 0; background: var(--page); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 12px 10px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s; }
+  .tile:hover { border-color: var(--red); }
+  .tile .top { display: flex; align-items: center; gap: 6px; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font: 800 11px/24px Figtree; text-align: center; flex: none; }
+  .tag { font: 700 10px/1 Figtree; letter-spacing: .06em; text-transform: uppercase; padding: 5px 7px; border-radius: 6px; color: var(--ink); }
+  .tile .time { margin-left: auto; font: 700 11px/1 Figtree; color: var(--red); white-space: nowrap; }
+  .tile .t { font: 700 14px/1.25 Figtree; color: var(--ink); }
+  .tile .loc { font-size: 11.5px; color: var(--muted); margin-top: auto; }
+  .tile.opt { border-style: dashed; }
+  .tile + .tile::before { content: ""; position: absolute; left: -12px; top: 50%; width: 12px; height: 2px; background: var(--red); }
+  /* connector from row end to next row start */
+  .act-row:not(:last-child)::after {
+    content: ""; position: absolute; right: 18px; left: 160px; bottom: -18px; height: 12px;
+    border: 2px solid var(--red); border-top: 0; border-left: 0; border-radius: 0 0 10px 0;
+  }
+  .act-row:not(:first-child)::before {
+    content: ""; position: absolute; left: 150px; top: -20px; width: 12px; height: 30px;
+    border-left: 2px solid var(--red); border-top: 2px solid var(--red); border-radius: 10px 0 0 0;
+  }
+  .bar { margin-top: 22px; position: relative; height: 34px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid var(--rule); }
+  .bar div { height: 100%; display: flex; align-items: center; justify-content: center; font: 700 10.5px/1 Figtree; color: var(--ink); border-right: 1px solid var(--page); white-space: nowrap; overflow: hidden; }
+  .ticks { display: flex; justify-content: space-between; font: 600 10.5px/1 Figtree; color: var(--muted); margin-top: 6px; }
+
+  /* Frame card */
+  .frame-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .ff { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+  .ff .lbl { display: block; margin-bottom: 6px; }
+  .ff b { color: var(--ink); font-size: 15px; }
+
+  /* Scene blocks */
+  .scene { display: grid; grid-template-columns: 560px 1fr; gap: 26px; padding: 28px 0; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+  .scene:first-of-type { border-top: 0; }
+  .scene-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .scene-head .lbl { color: var(--red); }
+  .scene-head .t2 { font: 600 12px/1 Figtree; color: var(--muted); }
+  .desc { font-size: 15px; color: var(--body); margin: 10px 0 12px; }
+  .factcard { background: var(--tint); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .factcard > div { background: var(--card); border-radius: 8px; padding: 10px 12px; }
+  .factcard .wide { grid-column: 1 / -1; background: var(--callout); }
+  .factcard .lbl { display: block; margin-bottom: 5px; }
+  .factcard p { margin: 0; color: var(--ink); font-weight: 500; }
+  .under { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+  .lines { border-left: 3px solid var(--red); padding-left: 14px; }
+  .line { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 5px 0; }
+  .line .tm { font: 700 11px/1.7 Figtree; color: var(--red); }
+  .line .who { font: 700 10.5px/1 Figtree; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); display: block; margin-bottom: 3px; }
+  .line .cue { color: var(--muted); }
+  .line q { quotes: none; color: var(--ink); }
+  .prod { background: var(--tint); border-radius: 10px; padding: 12px 14px; }
+  .prod ul { margin: 6px 0 0; padding-left: 18px; }
+  .prod li { margin-bottom: 4px; }
+
+  /* Frames (what is on screen) */
+  .frame { aspect-ratio: 16 / 9; border-radius: 12px; background: #1b1b22; border: 1px solid #2b2b36; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px -18px rgba(17,17,20,.6); }
+  .zbar { height: 26px; background: #26262f; display: flex; align-items: center; gap: 6px; padding: 0 10px; flex: none; }
+  .zbar i { width: 8px; height: 8px; border-radius: 50%; background: #4a4a57; }
+  .zbar span { margin-left: 8px; font: 600 10px/1 Figtree; color: #a9a9b8; }
+  .zbar .rec { margin-left: auto; color: #ff8a8a; }
+  .stage { flex: 1; display: grid; grid-template-columns: 1fr 120px; gap: 8px; padding: 8px; min-height: 0; }
+  .share { border-radius: 6px; overflow: hidden; position: relative; display: flex; min-height: 0; }
+  .side { display: grid; grid-auto-rows: 1fr; gap: 6px; min-height: 0; }
+  .cam { border-radius: 6px; background: #30303b; position: relative; display: flex; align-items: center; justify-content: center; }
+  .cam::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: #50505f; box-shadow: 0 22px 0 6px #50505f; transform: translateY(-6px); }
+  .cam em { position: absolute; left: 5px; bottom: 4px; font: 600 8.5px/1 Figtree; font-style: normal; color: #e7e7ef; background: rgba(0,0,0,.45); padding: 2px 4px; border-radius: 3px; }
+  .cam.talk { outline: 2px solid #6ee7a8; }
+  .slide { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; }
+  .slide.navy { background: linear-gradient(160deg, #0d1830, #16274d); color: #F5F5EE; }
+  .slide.paper { background: var(--page); color: var(--ink); }
+  .slide .k { font: 700 9px/1 Figtree; letter-spacing: .14em; text-transform: uppercase; color: #ff8a9b; }
+  .slide.paper .k { color: var(--red); }
+  .slide .h { font: 800 22px/1.1 Figtree; margin-top: 8px; }
+  .slide .s { font-size: 11px; opacity: .8; margin-top: 6px; }
+  .wavepair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .wavepair div { background: rgba(255,255,255,.06); border-radius: 6px; padding: 8px; }
+  .wavepair b { display: block; font: 700 8.5px/1 Figtree; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
+  .bars { display: flex; align-items: center; gap: 2px; height: 46px; }
+  .bars i { flex: 1; border-radius: 2px; background: linear-gradient(#7f95ff 50%, #f2763a 50%); }
+  .evtable { width: 100%; border-collapse: collapse; font-size: 10px; margin-top: 10px; }
+  .evtable th { background: var(--red); color: #fff; text-align: left; padding: 4px 6px; font-weight: 700; }
+  .evtable td { padding: 4px 6px; border-bottom: 1px solid var(--rule); background: var(--card); }
+  .ok { color: #1d7a3e; font-weight: 700; } .bad { color: var(--red); font-weight: 700; }
+  .qa { margin-top: 10px; display: grid; gap: 5px; }
+  .qa div { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; background: var(--card); border-radius: 5px; padding: 5px 7px; font-size: 10.5px; color: var(--ink); }
+  .qa b { font: 800 10px/1 Figtree; color: var(--red); text-align: center; }
+  .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .rooms div { background: rgba(255,255,255,.07); border-radius: 6px; padding: 8px; font-size: 10px; }
+  .rooms b { display: block; font-size: 11px; margin-bottom: 3px; }
+  .slate { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at 50% 30%, #2a3b6b, #0d1830 70%); color: #F5F5EE; }
+  .slate .big { font: 800 30px/1 Figtree; margin-top: 6px; }
+  .eq { display: flex; gap: 3px; align-items: flex-end; height: 22px; margin-top: 12px; }
+  .eq i { width: 5px; background: #ff8a9b; border-radius: 2px; animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: .2s } .eq i:nth-child(3) { animation-delay: .4s } .eq i:nth-child(4) { animation-delay: .1s } .eq i:nth-child(5) { animation-delay: .3s }
+  @keyframes eq { 0%,100% { height: 5px } 50% { height: 22px } }
+  @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 14px; } }
+
+  /* Code (Rosé Pine Moon) */
+  .code { flex: 1; background: var(--rp-bg); border: 1px solid var(--rp-border); color: var(--rp-text); font: 11px/1.55 "Hack Nerd Font Mono", "Hack", ui-monospace, Menlo, monospace; padding: 12px 14px; white-space: pre; overflow: hidden; }
+  .kw { color: var(--rp-kw); font-weight: 700; } .fn { color: var(--rp-fn); } .st { color: var(--rp-str); } .bi { color: var(--rp-bi); } .cm { color: var(--rp-cm); font-style: italic; } .op { color: var(--rp-cm); }
+  .timer { position: absolute; right: 8px; top: 8px; background: var(--red); color: #fff; font: 800 12px/1 Figtree; padding: 5px 8px; border-radius: 6px; }
+
+  /* Tables */
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  table.t th { background: var(--red); color: #fff; font: 700 11px/1.3 Figtree; letter-spacing: .04em; text-transform: uppercase; text-align: left; padding: 9px 12px; }
+  table.t td { padding: 9px 12px; vertical-align: top; background: var(--card); border-top: 1px solid var(--rule); color: var(--ink); }
+  table.t tr:nth-child(even) td { background: var(--tint); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+
+  /* Board */
+  .board { background: #F1F0E8; border: 1px solid var(--rule); border-radius: 14px; overflow: auto; position: relative;
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 40px 40px; background-color: #F1F0E8; }
+  .board svg { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  .board.full svg { width: auto; cursor: zoom-out; }
+  .board text { font-family: Figtree, sans-serif; fill: var(--ink); }
+
+  .nextsteps td:first-child { font-weight: 700; }
+  @media (max-width: 1100px) {
+    .scene { grid-template-columns: 1fr; }
+    .frame-grid { grid-template-columns: 1fr 1fr; }
+    .tiles { flex-wrap: wrap; } .tile { flex: 1 1 200px; } .tile + .tile::before { display: none; }
+    .act-row::after, .act-row::before { display: none; }
+    .two, .under { grid-template-columns: 1fr; }
+  }
+  @media print { .page { width: 100%; } .scene { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <span class="lbl">Superoptimal · AI Engineering Monthly · Episode 01</span>
+      <h1 style="margin-top:10px">Voice AI, end to end: run of show</h1>
+      <div class="sub">Thursday, December 10, 2026 · Doors 1:00 PM ET · Live 1:05 to 2:35 PM ET · Online</div>
+    </div>
+    <div class="facts">
+      <span class="chip red">Featured guest: DJ, CTO of Voices</span>
+      <span class="chip">3 segments + Q&amp;A</span>
+      <span class="chip">Free · accept everyone</span>
+    </div>
+  </header>
+
+  <!-- ============ FLIGHT MAP ============ -->
+  <section class="map" aria-label="Flight map">
+    <div class="act-row">
+      <div class="act-lbl" style="background:var(--p1)">Act 1<small>Arrive and open</small></div>
+      <div class="tiles">
+        <a class="tile" href="#s1"><div class="top"><span class="num">01</span><span class="tag" style="background:var(--p1)">Doors</span><span class="time">1:00</span></div><div class="t">Waiting room: music and movie clips</div><div class="loc">Adam's shared screen</div></a>
+        <a class="tile" href="#s2"><div class="top"><span class="num">02</span><span class="tag" style="background:var(--p1)">Welcome</span><span class="time">1:05</span></div><div class="t">Series intro, plugs, lineup</div><div class="loc">Host on camera + title slide</div></a>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-lbl" style="background:var(--p4)">Act 2<small>The talks</small></div>
+      <div class="tiles">
+        <a class="tile" href="#s3"><div class="top"><span class="num">03</span><span class="tag" style="background:var(--p4)">Data</span><span class="time">1:10</span></div><div class="t">DJ: paired normal and whispered datasets</div><div class="loc">DJ shares slides</div></a>
+        <a class="tile" href="#s4"><div class="top"><span class="num">04</span><span class="tag" style="background:var(--p3)">Evals</span><span class="time">1:40</span></div><div class="t">Caroline: evaluating voice apps in production</div><div class="loc">Caroline shares slides</div></a>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-lbl" style="background:var(--p5)">Act 3<small>Build and close</small></div>
+      <div class="tiles">
+        <a class="tile" href="#s5"><div class="top"><span class="num">05</span><span class="tag" style="background:var(--p5)">Build</span><span class="time">2:10</span></div><div class="t">Your first voice agent in 6 minutes</div><div class="loc">Live code, terminal</div></a>
+        <a class="tile" href="#s6"><div class="top"><span class="num">06</span><span class="tag" style="background:var(--p2)">Q&amp;A</span><span class="time">2:16</span></div><div class="t">All speakers, upvoted questions</div><div class="loc">Gallery view</div></a>
+        <a class="tile" href="#s7"><div class="top"><span class="num">07</span><span class="tag" style="background:var(--p1)">Close</span><span class="time">2:31</span></div><div class="t">Next episode, Luma calendar, magazine</div><div class="loc">Closing slide</div></a>
+        <a class="tile opt" href="#s8"><div class="top"><span class="num">08</span><span class="tag" style="background:var(--tint)">Open</span><span class="time">2:35</span></div><div class="t">Networking: format not decided</div><div class="loc">Breakout rooms</div></a>
+      </div>
+    </div>
+
+    <div class="bar" aria-hidden="true">
+      <div style="flex:5;background:var(--p1)">Doors</div>
+      <div style="flex:5;background:var(--p1)">Welcome</div>
+      <div style="flex:30;background:var(--p4)">03 · DJ · 30 min</div>
+      <div style="flex:30;background:var(--p3)">04 · Caroline · 30 min</div>
+      <div style="flex:6;background:var(--p5)">Build</div>
+      <div style="flex:15;background:var(--p2)">Q&amp;A · 15</div>
+      <div style="flex:4;background:var(--p1)">Close</div>
+      <div style="flex:15;background:var(--tint)">Networking?</div>
+    </div>
+    <div class="ticks"><span>1:00</span><span>1:15</span><span>1:30</span><span>1:45</span><span>2:00</span><span>2:15</span><span>2:30</span><span>2:50</span></div>
+  </section>
+
+  <!-- ============ FRAME ============ -->
+  <section class="sec">
+    <span class="lbl">The frame</span>
+    <div class="frame-grid">
+      <div class="ff"><span class="lbl">Name</span><b>AI Engineering Monthly</b><p>Brought to you by Superoptimal. Broad enough for later partners (Docker, Dolt, PostHog).</p></div>
+      <div class="ff"><span class="lbl">Positioning</span><b>"We brought the CTO of Voices to you"</b><p>A featured guest, not a paid promotion. Voices is the co-host.</p></div>
+      <div class="ff"><span class="lbl">Promise</span><b>Skills you can use tomorrow</b><p>Hands-on, not paper-of-the-week. No research anxiety.</p></div>
+      <div class="ff"><span class="lbl">Word to use</span><b>Monthly session, not "webinar"</b><p>Dense, back-to-back, high signal. Like a mini-conference.</p></div>
+      <div class="ff"><span class="lbl">Branding</span><b>Institutional first</b><p>Superoptimal banner. Community partners only if they bring reach.</p></div>
+      <div class="ff"><span class="lbl">Distribution</span><b>4K email list + LinkedIn</b><p>Possible: ads, or a partner for more visibility.</p></div>
+      <div class="ff"><span class="lbl">Registration</span><b>Luma, accept everyone</b><p>Drop-off is high. Over-accepting does not matter.</p></div>
+      <div class="ff"><span class="lbl">Luma question</span><b>"Why are you here? Who do you want to meet?"</b><p>Feeds the Q&amp;A and any pairing.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENES ============ -->
+  <section class="sec">
+    <span class="lbl">Scenes</span>
+
+    <!-- 01 -->
+    <article class="scene" id="s1">
+      <div class="frame" aria-label="On screen: waiting slate with music">
+        <div class="zbar"><i></i><i></i><i></i><span>AI Engineering Monthly · Zoom</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slate">
+            <span class="lbl" style="color:#ff8a9b">AI Engineering Monthly · Ep. 01</span>
+            <div class="big">Starting at 1:05 PM ET</div>
+            <div style="font-size:11px;opacity:.75;margin-top:6px">Grab a coffee. Drop where you're joining from in the chat.</div>
+            <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
+          </div></div>
+          <div class="side"><div class="cam"><em>Host · stand-in</em></div><div class="cam"><em>Attendee</em></div><div class="cam"><em>Attendee</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 01 · Act 1 · Doors</span><span class="t2">1:00 to 1:05 · 5 min</span></div>
+        <h3>Waiting room: music and movie clips</h3>
+        <p class="desc">People join while music plays. The shared screen shows funny movie clips, as Demetrios does on MLOps Community events. The chat starts warm before anyone speaks.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Adam's screen: start slate, then clips</p></div>
+          <div><span class="lbl">People</span><p>Adam (host), all speakers in the green room</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>First impression. A silent black screen makes people leave before 1:05.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">1:00</span><div><span class="cue">[Music on. Slate up. Clips loop.]</span></div></div>
+          <div class="line"><span class="tm">1:02</span><div><span class="who">Host (chat)</span><q>Welcome in. Tell us where you're joining from and what you're building with voice.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">Production</span><ul><li>Clip playlist, about 5 min, with sound shared</li><li>Speakers test screen share in a breakout room</li><li>Recording on from 1:00</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="scene" id="s2">
+      <div class="frame" aria-label="On screen: host and series title slide">
+        <div class="zbar"><i></i><i></i><i></i><span>AI Engineering Monthly · Zoom</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slide navy">
+            <span class="k">Superoptimal presents</span>
+            <div class="h">AI Engineering Monthly</div>
+            <div class="s">Experts and practitioners teach hands-on skills to help you grow as an AI engineer.</div>
+            <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+              <span class="chip" style="font-size:9.5px;padding:5px 7px">03 · DJ, Voices</span>
+              <span class="chip" style="font-size:9.5px;padding:5px 7px">04 · Caroline, LangChain</span>
+              <span class="chip" style="font-size:9.5px;padding:5px 7px">05 · 6-minute build</span>
+            </div>
+          </div></div>
+          <div class="side"><div class="cam talk"><em>Host · stand-in</em></div><div class="cam"><em>DJ</em></div><div class="cam"><em>Caroline</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 02 · Act 1 · Welcome</span><span class="t2">1:05 to 1:10 · 5 min</span></div>
+        <h3>Series intro, plugs, lineup</h3>
+        <p class="desc">The host frames the session as a regular monthly series, not a first try. Three short plugs, then the lineup and the order of the day.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Host camera + series title slide</p></div>
+          <div><span class="lbl">People</span><p>Adam Boaz Becker or Philbert Christian</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>Sell the series in 5 minutes, so people follow the Luma calendar for episode 02.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">1:05</span><div><span class="who">Host</span><q>Hi everybody, welcome, and thank you for coming. This is AI Engineering Monthly. Every month we bring in practitioners who teach you something you can use the next day.</q></div></div>
+          <div class="line"><span class="tm">1:06</span><div><span class="who">Host</span><q>Two quick things. If you're in San Francisco, sign up and we deliver the next issue of the Superoptimal magazine to your door. And we run workshops all over the world; here are the next dates.</q></div></div>
+          <div class="line"><span class="tm">1:07</span><div><span class="who">Host</span><q>If you're not on our Luma calendar yet, here's the link. Do it now and you'll get every episode.</q> <span class="cue">[Link in chat.]</span></div></div>
+          <div class="line"><span class="tm">1:08</span><div><span class="who">Host</span><q>Today we have three segments. DJ, CTO of Voices, on building balanced, paired voice datasets so your models stop failing on real speech. Then Caroline from LangChain on how you evaluate a voice app once it's in production. Then we build a voice agent live, in about six minutes.</q></div></div>
+          <div class="line"><span class="tm">1:09</span><div><span class="who">Host</span><q>Questions go in the Q&amp;A box; upvote the ones you want answered. We take them all at the end. DJ, the floor is yours.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">Production</span><ul><li>Slides: series title, magazine, workshop dates, Luma QR</li><li>Chat: Luma calendar link and magazine signup link</li><li>Turn on the Q&amp;A box with upvotes</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="scene" id="s3">
+      <div class="frame" aria-label="On screen: DJ slide comparing normal and whispered speech">
+        <div class="zbar"><i></i><i></i><i></i><span>DJ is sharing</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slide navy">
+            <span class="k">Voices · DJ</span>
+            <div class="h" style="font-size:18px">Same words, different signal</div>
+            <div class="wavepair">
+              <div><b>Normal · voiced</b><div class="bars"><i style="height:40%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:60%"></i><i style="height:30%"></i><i style="height:70%"></i><i style="height:95%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:40%"></i></div></div>
+              <div><b>Whisper · unvoiced</b><div class="bars"><i style="height:12%"></i><i style="height:20%"></i><i style="height:16%"></i><i style="height:24%"></i><i style="height:10%"></i><i style="height:18%"></i><i style="height:22%"></i><i style="height:12%"></i><i style="height:19%"></i><i style="height:14%"></i></div></div>
+            </div>
+            <div class="s">No vocal fold vibration: no pitch, little harmonic structure.</div>
+          </div></div>
+          <div class="side"><div class="cam talk"><em>DJ</em></div><div class="cam"><em>Host · stand-in</em></div><div class="cam"><em>Caroline</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 03 · Act 2 · Data</span><span class="t2">1:10 to 1:40 · 30 min</span></div>
+        <h3>DJ: designing paired normal and whispered speech datasets</h3>
+        <p class="desc">DJ shows why speech models fail on speech they never heard. He shows how to design paired datasets that improve acoustic representation learning and robustness. Whispering is the example, not the title.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>DJ's slides, audio samples, live ASR demo</p></div>
+          <div><span class="lbl">People</span><p>DJ, CTO of Voices</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>If this becomes a dataset sales pitch, people leave. Every slide must teach a technique.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">1:10</span><div><span class="who">DJ</span><span class="cue">[Open: one recording, spoken normally, then whispered. Run both through an open-source ASR. Show the transcripts.]</span></div></div>
+          <div class="line"><span class="tm">1:14</span><div><span class="who">DJ</span><span class="cue">[Acoustics: whispering is not quiet speech. No fundamental frequency. Turning down the volume does not copy it.]</span></div></div>
+          <div class="line"><span class="tm">1:20</span><div><span class="who">DJ</span><span class="cue">[Where it breaks in the pipeline: voice activity detection, ASR, speaker recognition, turn-taking.]</span></div></div>
+          <div class="line"><span class="tm">1:28</span><div><span class="who">DJ</span><span class="cue">[The technique: pair normal and whispered takes of the same prompts. Balance speakers and environments. Measure word error rate before and after.]</span></div></div>
+          <div class="line"><span class="tm">1:38</span><div><span class="who">Host</span><q>Thank you, DJ. Hold your questions for the end, and keep upvoting. Next, Caroline.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">Ask DJ for</span><ul><li>Slides by Dec 7 for a review</li><li>Real paired samples from the Voices dataset</li><li>One before/after word error rate number</li><li>One slide on Voices at the end, not the start</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="scene" id="s4">
+      <div class="frame" aria-label="On screen: voice app evaluation table">
+        <div class="zbar"><i></i><i></i><i></i><span>Caroline is sharing</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slide paper">
+            <span class="k">LangChain · Caroline</span>
+            <div class="h" style="font-size:18px">Is the voice agent doing well?</div>
+            <table class="evtable">
+              <tr><th>Call</th><th>Transcript</th><th>Turn-taking</th><th>Task done</th></tr>
+              <tr><td>#1042</td><td class="ok">pass</td><td class="ok">pass</td><td class="ok">yes</td></tr>
+              <tr><td>#1043 · quiet room</td><td class="bad">fail</td><td class="bad">cut off</td><td class="bad">no</td></tr>
+              <tr><td>#1044 · noisy</td><td class="ok">pass</td><td class="bad">late</td><td class="ok">yes</td></tr>
+            </table>
+          </div></div>
+          <div class="side"><div class="cam talk"><em>Caroline</em></div><div class="cam"><em>Host · stand-in</em></div><div class="cam"><em>DJ</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 04 · Act 2 · Evals</span><span class="t2">1:40 to 2:10 · 30 min</span></div>
+        <h3>Caroline: evaluating voice apps in production</h3>
+        <p class="desc">After the data comes the test. Caroline shows how to measure a voice app once real users talk to it, and which failures to look for first. She goes second, so people stay through DJ.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Caroline's slides and an eval walkthrough</p></div>
+          <div><span class="lbl">People</span><p>Caroline, LangChain (to confirm)</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>This is the "use it tomorrow" segment. It turns DJ's data problem into a test people can run.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">1:40</span><div><span class="who">Host</span><q>Once your voice app is live, how do you know it works? Caroline lives in evals. Caroline, over to you.</q></div></div>
+          <div class="line"><span class="tm">1:41</span><div><span class="who">Caroline</span><span class="cue">[What to measure on a voice app. Real production traces. Edge cases from DJ's talk as test cases.]</span></div></div>
+          <div class="line"><span class="tm">2:08</span><div><span class="who">Host</span><q>Thank you, Caroline. Now let's build one.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">To do</span><ul><li>Confirm Caroline and her talk title</li><li>Ask her to use one whispered or quiet-room case</li><li>30 min is the limit</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="scene" id="s5">
+      <div class="frame" aria-label="On screen: live code for a voice agent with a 6 minute timer">
+        <div class="zbar"><i></i><i></i><i></i><span>Host is sharing · editor</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share" style="position:relative"><div class="code"><span class="cm">// voice-agent.ts · sketch, final stack to confirm</span>
+<span class="kw">import</span> <span class="op">{</span> <span class="bi">RealtimeAgent</span>, <span class="bi">RealtimeSession</span> <span class="op">}</span> <span class="kw">from</span> <span class="st">"@openai/agents/realtime"</span>;
+
+<span class="kw">const</span> agent <span class="op">=</span> <span class="kw">new</span> <span class="fn">RealtimeAgent</span>(<span class="op">{</span>
+  name: <span class="st">"Concierge"</span>,
+  instructions: <span class="st">"Answer in one short sentence."</span>,
+<span class="op">}</span>);
+
+<span class="kw">const</span> session <span class="op">=</span> <span class="kw">new</span> <span class="fn">RealtimeSession</span>(agent);
+<span class="kw">await</span> session.<span class="fn">connect</span>(<span class="op">{</span> apiKey: <span class="bi">EPHEMERAL_KEY</span> <span class="op">}</span>);</div><span class="timer">05:42</span></div>
+          <div class="side"><div class="cam talk"><em>Host · stand-in</em></div><div class="cam"><em>DJ</em></div><div class="cam"><em>Caroline</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 05 · Act 3 · Build</span><span class="t2">2:10 to 2:16 · 6 min</span></div>
+        <h3>Your first voice agent in 6 minutes</h3>
+        <p class="desc">A visible timer runs while the host builds a working voice agent from an empty file. Then the host talks to it, first normally, then in a whisper. This ties the three segments together.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Editor, terminal, browser test page, timer</p></div>
+          <div><span class="lbl">People</span><p>Philbert Christian or Adam Boaz Becker</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>The value we deliver ourselves. If the talks run long, this still sends people home with a skill.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">2:10</span><div><span class="who">Host</span><q>Six minutes on the clock. Empty folder. Let's ship a voice agent.</q> <span class="cue">[Timer starts.]</span></div></div>
+          <div class="line"><span class="tm">2:14</span><div><span class="who">Host</span><q>It's live. I'll ask it something normally. Now I'll whisper the same thing. You saw what DJ was talking about.</q></div></div>
+          <div class="line"><span class="tm">2:16</span><div><span class="who">Host</span><q>Code is in the chat. Let's bring everyone back for questions.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">Production</span><ul><li>Rehearse twice; keep a recorded backup</li><li>Pre-made ephemeral key, no secrets on screen</li><li>Repo link ready to paste</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 06 -->
+    <article class="scene" id="s6">
+      <div class="frame" aria-label="On screen: upvoted questions">
+        <div class="zbar"><i></i><i></i><i></i><span>Q&amp;A · gallery</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slide paper">
+            <span class="k">Top questions</span>
+            <div class="qa">
+              <div><b>▲ 24</b>How many paired hours do you need before WER moves?</div>
+              <div><b>▲ 17</b>What do you eval first on a new voice agent?</div>
+              <div><b>▲ 11</b>Does a whisper break turn-taking in realtime APIs?</div>
+              <div><b>▲ 6</b>Open-source ASR you trust for production?</div>
+            </div>
+          </div></div>
+          <div class="side"><div class="cam"><em>DJ</em></div><div class="cam talk"><em>Caroline</em></div><div class="cam"><em>Host · stand-in</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 06 · Act 3 · Q&amp;A</span><span class="t2">2:16 to 2:31 · 15 min</span></div>
+        <h3>All speakers, upvoted questions</h3>
+        <p class="desc">All speakers come back on camera. The host reads the top upvoted questions and passes each one to the right speaker. Short answers, so more people get a turn.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Question list (example questions shown)</p></div>
+          <div><span class="lbl">People</span><p>DJ, Caroline, host</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>Q&amp;A can grow to 15+ minutes and push the event to 1.5 hours. The host keeps the clock.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">2:16</span><div><span class="who">Host</span><q>The most upvoted question is for DJ.</q></div></div>
+          <div class="line"><span class="tm">2:29</span><div><span class="who">Host</span><q>Last one, and it's for both of you.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">Production</span><ul><li>Seed 2 questions from Luma answers</li><li>Producer sorts by upvotes in a side doc</li><li>Hard stop at 2:31</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 07 -->
+    <article class="scene" id="s7">
+      <div class="frame" aria-label="On screen: closing slide">
+        <div class="zbar"><i></i><i></i><i></i><span>AI Engineering Monthly · Zoom</span><span class="rec">● REC</span></div>
+        <div class="stage">
+          <div class="share"><div class="slide navy">
+            <span class="k">Next month</span>
+            <div class="h" style="font-size:19px">Episode 02 · topic to announce</div>
+            <div class="s" style="margin-top:12px;line-height:1.7">Follow the Luma calendar · lu.ma/superoptimal (link to confirm)<br>Get the magazine at your door (San Francisco)<br>Workshops: next dates on screen</div>
+          </div></div>
+          <div class="side"><div class="cam talk"><em>Host · stand-in</em></div><div class="cam"><em>DJ</em></div><div class="cam"><em>Caroline</em></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 07 · Act 3 · Close</span><span class="t2">2:31 to 2:35 · 4 min</span></div>
+        <h3>Next episode, Luma calendar, magazine</h3>
+        <p class="desc">Thank the speakers and Voices. Repeat the one action we want: follow the Luma calendar. Tell people the recording and a round-up post will come by email.</p>
+        <div class="factcard">
+          <div><span class="lbl">On screen</span><p>Closing slide with links</p></div>
+          <div><span class="lbl">People</span><p>Host</p></div>
+          <div class="wide"><span class="lbl">The stake</span><p>Turn attendees into series followers. Episode 02 needs this list.</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">2:31</span><div><span class="who">Host</span><q>Thank you DJ, thank you Caroline, and thank you Voices for being our co-host. The recording and a write-up go to your inbox. See you next month.</q></div></div>
+        </div>
+        <div class="prod"><span class="lbl">After</span><ul><li>Recording to all registrants</li><li>Round-up blog post</li><li>Poll results, if we run polls</li></ul></div>
+      </div>
+    </article>
+
+    <!-- 08 -->
+    <article class="scene" id="s8">
+      <div class="frame" aria-label="On screen: breakout rooms">
+        <div class="zbar"><i></i><i></i><i></i><span>Breakout rooms</span></div>
+        <div class="stage" style="grid-template-columns:1fr">
+          <div class="share"><div class="slide navy">
+            <span class="k">Stay and talk · optional</span>
+            <div class="h" style="font-size:18px">Pick a room</div>
+            <div class="rooms">
+              <div><b>Room 1 · DJ</b>Voice data</div>
+              <div><b>Room 2 · Caroline</b>Evals</div>
+              <div><b>Main room</b>Hang out and chat</div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div>
+        <div class="scene-head"><span class="lbl">Scene 08 · Open decision</span><span class="t2">2:35 to 2:50 · up to 15 min</span></div>
+        <h3>Networking: format not decided</h3>
+        <p class="desc">Zoom networking is usually weak. Three options are on the table. Choose one before the Luma page goes out, because option C needs a registration question.</p>
+        <div class="factcard">
+          <div><span class="lbl">Option A · Philbert</span><p>Office hours: one room per speaker, 5-minute one-on-one slots</p></div>
+          <div><span class="lbl">Option B · Adam</span><p>Rapid upvoted questions, so everyone gets a shot</p></div>
+          <div class="wide"><span class="lbl">Option C</span><p>Ask on Luma who people want to meet, and pre-pair them into rooms</p></div>
+        </div>
+      </div>
+      <div class="under">
+        <div class="lines">
+          <div class="line"><span class="tm">A</span><div><span class="who">Risk</span>15 min ÷ 5 min = 3 people for each speaker. The sixth person in the queue does not stay. Slots can turn into self-promotion.</div></div>
+          <div class="line"><span class="tm">B</span><div><span class="who">Risk</span>Feels like more Q&amp;A, not networking.</div></div>
+          <div class="line"><span class="tm">C</span><div><span class="who">Risk</span>Needs manual pairing work before the event.</div></div>
+        </div>
+        <div class="prod"><span class="lbl">Decide by</span><ul><li>Monday, November 30, with the framing</li></ul></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ TITLES + PAGE ============ -->
+  <section class="sec two">
+    <div>
+      <span class="lbl">Talk title for DJ · send to Voices</span>
+      <table class="t">
+        <colgroup><col style="width:58%"><col></colgroup>
+        <tr><th>Option</th><th>Why</th></tr>
+        <tr><td>Voice data your model never hears: designing paired datasets</td><td>A technique, not a product. Whisper becomes the example.</td></tr>
+        <tr><td>Why voice AI breaks on real speech, and how to fix the data</td><td>Problem first. Clear for any engineer.</td></tr>
+        <tr><td>Training for the edge: paired normal and whispered speech</td><td>Closest to DJ's own offer.</td></tr>
+        <tr><td style="color:var(--muted)">Can your voice AI understand a whisper?</td><td style="color:var(--muted)">Current title. Hard to explain. Drop.</td></tr>
+      </table>
+    </div>
+    <div>
+      <span class="lbl">Where people register</span>
+      <table class="t">
+        <colgroup><col style="width:30%"><col><col></colgroup>
+        <tr><th></th><th>Luma only</th><th>Superoptimal page</th></tr>
+        <tr><td>Traffic</td><td>Luma discovery + our links</td><td>Only our links</td></tr>
+        <tr><td>Emails</td><td>Stay in Luma</td><td>Go to our list (funnel)</td></tr>
+        <tr><td>Look</td><td>Standard Luma</td><td>Prospectus-grade, credible</td></tr>
+        <tr><td>Approval</td><td colspan="2">Accept everyone. Join link only for registrants.</td></tr>
+      </table>
+      <p style="margin-top:10px;color:var(--muted)">Built: a private Superoptimal page at <code style="background:var(--code-inline);padding:1px 5px;border-radius:4px">/events/aiem-01</code>. It links to Luma and saves emails to our list.</p>
+    </div>
+  </section>
+
+  <!-- ============ BOARD ============ -->
+  <section class="sec">
+    <span class="lbl">The Miro board · Chat with Voices &lt;&gt; Superoptimal · click to zoom</span>
+    <div class="board" id="board" onclick="this.classList.toggle('full')"></div>
+  </section>
+
+  <!-- ============ NEXT STEPS ============ -->
+  <section class="sec">
+    <span class="lbl">Next steps</span>
+    <table class="t nextsteps">
+      <colgroup><col style="width:22%"><col><col style="width:22%"></colgroup>
+      <tr><th>Owner</th><th>Step</th><th>Due</th></tr>
+      <tr><td>Adam Boaz Becker</td><td>Send the Luma link to Voices</td><td>Sun, Nov 29</td></tr>
+      <tr><td>Adam + Philbert</td><td>Send the framing and the new talk title to Voices</td><td>Mon, Nov 30</td></tr>
+      <tr><td>Adam + Philbert</td><td>Choose the networking option (Scene 08)</td><td>Mon, Nov 30</td></tr>
+      <tr><td>Philbert Christian</td><td>Confirm Caroline (LangChain) and her talk</td><td>Mon, Nov 30</td></tr>
+      <tr><td>Philbert Christian</td><td>Create the Voices Slack channel</td><td>Done or now</td></tr>
+      <tr><td>Adam + Philbert</td><td>Promote: 4K email list, LinkedIn</td><td>Nov 30 to Dec 10</td></tr>
+      <tr><td>Host</td><td>Rehearse the 6-minute build twice</td><td>Tue, Dec 8</td></tr>
+    </table>
+  </section>
+
+  <section class="sec">
+    <span class="lbl">Check before it goes out</span>
+    <p>DJ's full name for the page · Caroline's confirmation · who hosts on the day · who does the 6-minute build · the Luma calendar URL · the episode 02 topic.</p>
+  </section>
+</div>
+
+<script>
+/* Miro board, redrawn: both mind maps as on the board (left to right trees, curved links). */
+const MAP_A = ["Webinar", [
+  ["Format", [
+    ["Previous version", [["15 minutes Q&A"], ["DJ on the stage · 40 minutes", [["Mostly consumption"], ["A demo"]]], ["Host", [["Intro"], ["Q&A"], ["Moderated the chat"]]]]],
+    ["Next version", [["DJ on the stage", [["Demos"], ["Open-source ASRs?"], ["How Whisper gets interpreted in realtime", [["Samples we recorded as a part of the dataset"]]], ["Why this needs to be handled in the voice agent side of the world"]]]]]
+  ]],
+  ["Content", [["Whisper Whitepaper"], ["Previous version", [["Previous whitepapers", [["Audio quality"], ["Training data requirements for duplex models"]]]]]]],
+  ["Context", [["Made great progress with ASR, etc."], ["For TTS, those models had been built with high quality data"], ["Sources of training data", [["Open-source internet data"], ["Whisper data, in a library, say: how would you talk? You might whisper", [["Models aren't great at that"]]], ["Edge-case environments", [["Whispering being one of them"]]], ["How models"], ["Solving the edge-cases"], ["Whispered speech"]]]]],
+  ["Promotion", [["Newsletter"], ["Luma"], ["Meetups"], ["Email blasts"], ["LinkedIn campaign"]]],
+  ["Date & Time", [["Time", [["1pm Eastern"]]], ["Date", [["Thursday, December 10th, 2026"]]]]],
+  ["Logistics", [["Promote the recording"], ["Post-event round-up blog"], ["Post-event open-mic?"], ["Polls?"]]]
+]];
+const MAP_B = ["Webinar", [
+  ["Framing", [["One-off"], ["Series", [["A monthly thing"], ["A weekly thing"]]], ["Program", [["10 episodes"]]], ["Who", [["Superoptimal Series"], ["Partnership w/", [["Code & Coffee"], ["AI Collective"]]]]]]],
+  ["Distribution", [["+4k emails"], ["LinkedIn"], ["Ads?"], ["Partner to get more visibility?"]]],
+  ["Format", [["DJ Speaking"], ["We're introducing"], ["Panel?"], ["More speakers?"], ["Mini-conference?"]]],
+  ["Hosting", [["Zoom?"], ["Luma?"], ["Dedicated webpage for it?"], ["Dedicated website?"], ["Email newsletter?"]]]
+]];
+const COLORS = ["#8b7cf6", "#8b7cf6", "#e86aa8", "#e86aa8", "#f0a050", "#f0a050"];
+const ROW = 22, COLW = [0, 120, 150, 210, 260];
+const meas = document.createElement("canvas").getContext("2d");
+meas.font = "500 12px Figtree, sans-serif";
+function layout(node, depth, y0, out, color) {
+  const [label, kids = []] = node;
+  const n = { label, depth, kids: [], color };
+  if (!kids.length) { n.y = y0 + ROW / 2; out.h = Math.max(out.h, y0 + ROW); return [n, y0 + ROW]; }
+  let y = y0;
+  kids.forEach((k, i) => { const c = depth === 0 ? COLORS[i % COLORS.length] : color; const [cn, ny] = layout(k, depth + 1, y, out, c); n.kids.push(cn); y = ny; });
+  n.y = (n.kids[0].y + n.kids[n.kids.length - 1].y) / 2;
+  return [n, y];
+}
+function colXs(root) {
+  const maxW = [];
+  (function m(n) { const w = meas.measureText(n.label).width + (n.depth === 0 ? 22 : 6); maxW[n.depth] = Math.max(maxW[n.depth] || 0, w); n.kids.forEach(m); })(root);
+  const xs = [0]; for (let d = 1; d <= maxW.length; d++) xs[d] = xs[d - 1] + maxW[d - 1] + 46;
+  return xs;
+}
+function render(root, ox, oy, g) {
+  const xs = colXs(root);
+  (function walk(n) {
+    const x = ox + xs[n.depth], y = oy + n.y;
+    const w = meas.measureText(n.label).width;
+    if (n.depth === 0) {
+      g.push(`<rect x="${x - 6}" y="${y - 14}" width="${w + 28}" height="28" rx="14" fill="#F5F5EE" stroke="#8b7cf6"/><text x="${x + 8}" y="${y + 4}" font-size="12" font-weight="600">${esc(n.label)}</text>`);
+    } else {
+      g.push(`<text x="${x}" y="${y + 4}" font-size="12" font-weight="${n.depth === 1 ? 700 : 500}">${esc(n.label)}</text>`);
+    }
+    const endX = x + (n.depth === 0 ? w + 22 : w + 6);
+    n.kids.forEach(c => {
+      const cx = ox + xs[c.depth] - 4, cy = oy + c.y, mx = (endX + cx) / 2;
+      g.push(`<path d="M${endX} ${y} C ${mx} ${y}, ${mx} ${cy}, ${cx} ${cy}" fill="none" stroke="${c.color}" stroke-width="1.4" opacity=".8"/>`);
+      walk(c);
+    });
+  })(root);
+}
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function draw() {
+  const g = [];
+  const outA = { h: 0 }, [ra] = layout(MAP_A, 0, 0, outA);
+  const outB = { h: 0 }, [rb] = layout(MAP_B, 0, 0, outB);
+  // Map A top-left, Map B lower right, as on the board
+  render(ra, 30, 40, g);
+  const xa = colXs(ra), widthA = xa[xa.length - 1];
+  const shift = Math.max(0, 30 + widthA + 40 - 850); // keep circles and docs clear of map A
+  g.push(`<g transform="translate(${shift},0)">`);
+  const bx = 760, by = 40 + outA.h + 60;
+  // stickies and artifacts between, as on the board
+  const st = (x, y, t, fill, w = 92, h = 64) => g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" rx="2"/><foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 11px/1.2 Figtree,sans-serif;color:#111114;padding:6px">${t}</div></foreignObject>`);
+  const sx = 1180;
+  st(sx, 40, "Content", "#f5a3a3", 62, 46); st(sx + 150, 44, "Date", "#f5a3a3", 62, 46); st(sx + 150, 110, "Format", "#f5a3a3", 62, 46); st(sx + 70, 128, "Promotion", "#f5a3a3", 62, 46);
+  g.push(`<text x="${sx + 4}" y="108" font-size="13" font-weight="600">Whisper Whitepaper</text>`);
+  g.push(`<foreignObject x="${sx - 20}" y="200" width="280" height="80"><div xmlns="http://www.w3.org/1999/xhtml" style="font:500 10.5px/1.4 Figtree,sans-serif;color:#2F2B31;text-align:center">"I've attached here a few one-pagers that add more context to our AI offering and Voice Data more specifically. We have a whisper off-the-shelf dataset we're currently offering as well."</div></foreignObject>`);
+  g.push(`<circle cx="905" cy="300" r="48" fill="#c9a586"/><foreignObject x="865" y="270" width="80" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 9.5px/1.25 Figtree,sans-serif;text-align:center;color:#111114">People not sure where to get the data to solve this</div></foreignObject>`);
+  g.push(`<circle cx="1010" cy="300" r="48" fill="#f8b9bb"/><foreignObject x="970" y="274" width="80" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 9.5px/1.25 Figtree,sans-serif;text-align:center;color:#111114">People who would like to know its importance</div></foreignObject>`);
+  const docs = ["Voice Data & Branded AI Voice Solutions", "(page 2)", "Find the Right Voice Data", "The Voice Data Behind the World's Best AI", "Voice data solutions (dark)", "Process overview"];
+  docs.forEach((d, i) => { const x = 1120 + i * 62, y = 300; g.push(`<rect x="${x}" y="${y}" width="54" height="72" rx="3" fill="#EFEFE6" stroke="#DDDBD0"/><rect x="${x + 6}" y="${y + 8}" width="30" height="4" fill="#16274D"/><rect x="${x + 6}" y="${y + 40}" width="42" height="22" rx="3" fill="${i === 4 ? "#232136" : "#EDE6F9"}"/><title>${esc(d)}</title>`); });
+  g.push(`<text x="1120" y="392" font-size="10.5" fill="#8B858E">Voices one-pagers (6)</text>`);
+  ["Can Your Voice AI Understand a Whisper?", "Why whispered speech is an overlooked gap", "Research shows whispered training data matters", "The opportunity for AI developers"].forEach((d, i) => { const x = 1150 + i * 62, y = 420; g.push(`<rect x="${x}" y="${y}" width="54" height="72" rx="3" fill="#EFEFE6" stroke="#DDDBD0"/>${i === 0 ? `<g>${[30,45,60,50,35].map((h, j) => `<rect x="${x + 8 + j * 8}" y="${y + 58 - h * .5}" width="5" height="${h * .5}" rx="2" fill="url(#vg)"/>`).join("")}</g>` : `<rect x="${x + 6}" y="${y + 10}" width="40" height="3" fill="#8B858E"/><rect x="${x + 6}" y="${y + 18}" width="34" height="3" fill="#DDDBD0"/><rect x="${x + 6}" y="${y + 26}" width="38" height="3" fill="#DDDBD0"/>`}<title>${esc(d)}</title>`); });
+  g.push(`<text x="1150" y="512" font-size="10.5" fill="#8B858E">Whisper whitepaper (4 pages)</text>`);
+  render(rb, bx, by, g);
+  const xb = colXs(rb), gx = bx + xb[xb.length - 1] + 30, gy = by + 200;
+  st(gx, gy, "AI Engineering Monthly Series", "#7ee0a0", 86, 80);
+  st(gx + 80, gy + 70, "Challenging voice data collection", "#7ee0a0", 86, 80);
+  st(gx + 140, gy + 150, "Evaluating voice AI applications", "#7ee0a0", 86, 80);
+  g.push(`</g>`);
+  const H = by + outB.h + 60, W = Math.max(1440, shift + 1520, shift + gx + 260);
+  document.getElementById("board").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Redrawn Miro board"><defs><linearGradient id="vg" x1="0" x2="0" y1="0" y2="1"><stop offset=".5" stop-color="#4f6bed"/><stop offset=".5" stop-color="#f2763a"/></linearGradient></defs>${g.join("")}</svg>`;
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+</script>
+</body>
+</html>

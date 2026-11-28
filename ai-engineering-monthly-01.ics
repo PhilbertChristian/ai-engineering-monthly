@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Superoptimal//Events//EN
+BEGIN:VEVENT
+UID:aiem-01@superoptimal
+DTSTAMP:20261128T000000Z
+DTSTART:20261210T180000Z
+DTEND:20261210T193500Z
+SUMMARY:AI Engineering Monthly: Voice AI, End to End
+DESCRIPTION:Register on Luma to get the Zoom link: https://luma.com/supero-t7hw
+URL:https://luma.com/supero-t7hw
+LOCATION:Online
+END:VEVENT
+END:VCALENDAR

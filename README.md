@@ -12,7 +12,8 @@ A monthly live session from Superoptimal. Each episode brings in practitioners w
 | Co-host | Voices |
 | Speakers | DJ (CTO, Voices), Caroline (LangChain, to confirm), live build (Superoptimal) |
 | Luma (private) | https://luma.com/supero-t7hw |
-| Site page (unlisted) | `/events/aiem-01` in `superoptimal-web` |
+| Event page | https://philbertchristian.github.io/ai-engineering-monthly/ |
+| Run of show | https://philbertchristian.github.io/ai-engineering-monthly/plan.html |
 
 ## Files
 
@@ -20,7 +21,9 @@ A monthly live session from Superoptimal. Each episode brings in practitioners w
 |---|---|
 | `plan.html` | Run of show: flight map, scene by scene screenplay, talk title options, Miro board redraw, next steps. Open it in a browser. |
 | `assets/cover.png` | Square cover for Luma and link previews. `assets/cover.html` is the source. |
-| `index.html` | First standalone landing page. The framing is old (whisper title). Use the site page and Luma instead. |
+| `index.html` | Event page (GitHub Pages home). Register button goes to the private Luma event. |
+| `ai-engineering-monthly-01.ics` | Calendar file for the event. |
+| `archive/landing-v1.html` | First landing page. The framing is old (whisper title). Kept for reference only. |
 
 ## Open items
 
